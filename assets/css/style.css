@@ -1,0 +1,5 @@
+body { font-family: Arial, sans-serif; margin: 0; color: #222; background: #f7f7f7; }
+header { background: #1f3a5f; color: #fff; padding: 1rem 2rem; }
+main { padding: 1rem 2rem; }
+.env { font-weight: bold; }
+#env-label { background: #ffcc00; color: #000; padding: 2px 8px; border-radius: 4px; }
