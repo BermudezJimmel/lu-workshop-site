@@ -1,0 +1,437 @@
+# Day 9 Hands-on: Pull Requests and Deployment
+
+[Back to the guide index](../README.md)
+
+Simple rule for today: **nobody types on the servers to deploy. A merge deploys.** You use only GitHub and your browser. You get **no AWS access** and **no server access**. The trainer shows every AWS and server step on the shared screen. You only watch those steps.
+
+## Before you start
+
+- Windows: use **Git Bash**. Mac and Linux: use **Terminal**.
+- Replace `<username>` with your **GitHub username** (lower case). Do not type the `<` and `>`.
+- Branch name rule: `feature/<username>-<task>`. Folder rule: `participants/<username>/`.
+- Work in pairs: **A** and **B**. The trainer assigns the pairs.
+- This repo is public. Never paste a secret or an AWS account number in a PR, a comment or the chat.
+- Labs 4 and 5 are led by the trainer. You watch and check in your browser.
+
+If you fall behind, skip the "Try this" boxes first.
+
+## Schedule
+
+| Time | Lab | Who |
+|---|---|---|
+| 00:00 to 01:00 | Slides and demo | Trainer |
+| 01:00 to 01:10 | Lab 0: Get ready | Everyone |
+| 01:10 to 01:35 | Lab 1: Pull request and review | Pairs |
+| 01:35 to 01:55 | Lab 2: Merge conflict | Pairs |
+| 01:55 to 02:00 | Pause | Everyone |
+| 02:00 to 02:15 | Lab 3: Watch the staging deploy | Pairs, trainer shares the screen |
+| 02:15 to 02:40 | Lab 4: Promote to production | Trainer drives |
+| 02:40 to 02:55 | Lab 5: Rollback | Trainer drives |
+| 02:55 to 03:00 | Worksheet and questions | Everyone |
+
+## What we build today
+
+```text
+PR -> merge -> GitHub Actions -> S3 artifact -> SSM Run Command -> Apache on EC2
+```
+
+| Piece | Plain meaning |
+|---|---|
+| `main` | Production. Real users see this. |
+| `staging` | Test place. Pull requests land here first. |
+| `feature/<username>-<task>` | Your own branch for your change. |
+| GitHub Actions | A robot in GitHub. It runs when something is merged. |
+| OIDC | The robot proves who it is with a short-lived token. No AWS password is stored in GitHub. |
+| S3 bucket | A private box. The robot puts a zip of the site in it. |
+| SSM Run Command | AWS sends one command to the server: "deploy this zip". |
+| Staging and production servers | Two servers running Apache. **Only the trainer opens them.** |
+| Release folder | Each deploy is a new folder. A link called `current` points to the live one. Rollback means pointing the link back. |
+
+Your page is `participants/<username>/index.html`. Only you edit your page. **Never edit the root `index.html`.**
+
+## Check before class
+
+| # | What | Check |
+|---|---|---|
+| 1 | GitHub account, invite accepted | You can open https://github.com/BermudezJimmel/lu-workshop-site |
+| 2 | Git installed | `git --version` |
+| 3 | Day 8 access works | SSH: `ssh -T git@github.com` says `Hi <username>!`. HTTPS: `git ls-remote` lists `refs/heads/main` |
+| 4 | Git name and email are set | `git config user.name` and `git config user.email` |
+| 5 | You know your pair partner | The trainer assigns |
+| 6 | You need no AWS account | Nothing to check |
+
+Quick checks:
+
+```bash
+git --version
+git config user.name
+git config user.email
+```
+
+If the servers are not ready, do Labs 1 and 2 (GitHub only). For Labs 3 to 5, watch the trainer's screen and fill in the worksheet. This is normal.
+
+## Lab 0: Get ready (10 min, everyone)
+
+A and B each do these steps on their own computer.
+
+1. Clone the repo. Use the **same way you used on Day 8**.
+
+SSH:
+
+```bash
+git clone git@github.com:BermudezJimmel/lu-workshop-site.git
+```
+
+HTTPS:
+
+```bash
+git clone https://github.com/BermudezJimmel/lu-workshop-site.git
+```
+
+If you already have the folder from Day 8, skip the clone. Run the next commands inside that folder.
+
+2. Update `staging`.
+
+```bash
+cd lu-workshop-site
+git switch staging
+git pull origin staging
+ls
+```
+
+Expected: you see `index.html`, `assets`, `participants`, `README.md`.
+
+3. Add the hosts lines the trainer shows in chat. Windows: edit `C:\Windows\System32\drivers\etc\hosts` as administrator. Mac and Linux: run `sudo nano /etc/hosts`. Paste the two lines the trainer gives you. They look like this:
+
+```text
+<STAGING-LB-IP>  <STAGING-HOSTNAME>
+<PROD-LB-IP>     <PROD-HOSTNAME>
+```
+
+4. Open `http://<STAGING-HOSTNAME>/` in the browser. Expected: the "LU Workshop Site" page.
+5. Open `http://<STAGING-HOSTNAME>/release.txt`. Expected: a long commit id. This tells you which version is live.
+
+**Checkpoint 0:** type "ready" in chat when steps 1 to 5 work.
+
+## Lab 1: Pull request and review (25 min, pairs)
+
+**A = author, B = reviewer.** Swap if you have time.
+
+Commit message rule: `type: short sentence`. Types: `feat`, `fix`, `docs`, `chore`. One topic per PR. Under 72 characters.
+
+### 1.1 A: make your page on a feature branch
+
+Replace `<username>` with your GitHub username **everywhere**, including inside the page text, before you press Enter. If your page already exists from Day 8, this replaces it. That is fine.
+
+```bash
+git switch staging
+git pull origin staging
+git switch -c feature/<username>-hello
+mkdir -p participants/<username>
+cat > participants/<username>/index.html <<'EOF'
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hello</title></head>
+<body>
+  <h1>Hello from <username></h1>
+  <p>My favorite AWS service: CHANGE-ME</p>
+</body>
+</html>
+EOF
+git add participants/<username>/index.html
+git commit -m "feat: add my participant page"
+git push -u origin feature/<username>-hello
+```
+
+Expected (last lines): `* [new branch] feature/<username>-hello -> feature/<username>-hello`
+
+### 1.2 A: open the PR into `staging`
+
+1. In GitHub, click **Pull requests**, then **New pull request**.
+2. **base: staging**, **compare: feature/<username>-hello**. The base must be `staging`, not `main`.
+3. Title:
+
+```text
+feat: add my participant page
+```
+
+4. Description: what, why, how to test (one line each).
+5. Click **Create pull request**. Send the PR link to B.
+
+### 1.3 B: review
+
+1. Open the PR. Click **Files changed**.
+2. Move the mouse over a line number. Click the blue **+**. Write an inline comment, for example:
+
+```text
+Please name your favorite AWS service. Not CHANGE-ME.
+```
+
+3. Click **Start a review**.
+4. Click **Review changes** (top right), then **Request changes**. Write a summary. Click **Submit review**.
+
+### 1.4 A: fix and push
+
+Open `participants/<username>/index.html`. Replace `CHANGE-ME` with a real answer. Save. Then:
+
+```bash
+git add participants/<username>/index.html
+git commit -m "fix: name my favorite service"
+git push
+```
+
+The new commit shows up in the PR. Reply to B's comment. Click **Resolve conversation**.
+
+### 1.5 B: approve and merge
+
+1. **Files changed**, then **Review changes**, then **Approve**, then **Submit review**.
+2. **Conversation** tab, then **Merge pull request**, then **Confirm merge**.
+
+Expected: a purple **Merged** badge. Open the **Actions** tab. A run named `deploy` starts for `staging`. Lab 3 follows this run.
+
+You also see a small check named **check** on your PR. Green means no symlink, no file over 5 MB, folder name OK. Reviewer: do not approve if it is red.
+
+### 1.6 Try this (2 min)
+
+Direct push is blocked. You need a commit first, or Git says `Everything up-to-date`. Use `README.md`.
+
+```bash
+git switch staging
+git pull origin staging
+echo "direct push test" >> README.md
+git add README.md
+git commit -m "chore: direct push test"
+git push origin staging
+```
+
+Expected: the push is **rejected** with a message about a protected branch. Nothing reaches the repo.
+
+Undo your local test commit. Warning: this deletes unsaved work in this folder. Run it only here, now.
+
+```bash
+git reset --hard origin/staging
+```
+
+**Checkpoint 1:** paste a screenshot of your **Merged** PR in chat. It shows B's inline comment and the approval.
+
+## Lab 2: Merge conflict (20 min, pairs)
+
+Goal: A and B change the **same line** of **A's page** from two branches. B's PR conflicts. B fixes it.
+
+**Both** update `staging`:
+
+```bash
+git switch staging
+git pull origin staging
+```
+
+**A:** use A's username in the commands.
+
+```bash
+git switch -c feature/<A-username>-title
+sed -i.bak 's#<h1>.*</h1>#<h1>Title by A</h1>#' participants/<A-username>/index.html && rm participants/<A-username>/index.html.bak
+git add participants/<A-username>/index.html
+git commit -m "docs: title by A"
+git push -u origin feature/<A-username>-title
+```
+
+Open a PR into **staging**.
+
+**B:** do this before A merges. Use **A's** username in the file path and your own username in the branch name.
+
+```bash
+git switch -c feature/<B-username>-title
+sed -i.bak 's#<h1>.*</h1>#<h1>Title by B</h1>#' participants/<A-username>/index.html && rm participants/<A-username>/index.html.bak
+git add participants/<A-username>/index.html
+git commit -m "docs: title by B"
+git push -u origin feature/<B-username>-title
+```
+
+Open a PR into **staging**.
+
+If `sed -i.bak` fails, edit the `<h1>` line by hand.
+
+**A and B together:** B reviews A's PR. A's PR is **merged first**. Now B's PR says **"This branch has conflicts that must be resolved"**.
+
+**B: fix it on your computer**
+
+```bash
+git switch feature/<B-username>-title
+git fetch origin
+git merge origin/staging
+```
+
+Expected:
+
+```text
+CONFLICT (content): Merge conflict in participants/<A-username>/index.html
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+Open the file. You see this:
+
+```text
+<<<<<<< HEAD
+  <h1>Title by B</h1>
+=======
+  <h1>Title by A</h1>
+>>>>>>> origin/staging
+```
+
+1. Decide the final text with A. Example: `<h1>Title by A and B</h1>`.
+2. Delete the three marker lines. Keep only the final line.
+3. Finish:
+
+```bash
+git diff --check
+git add participants/<A-username>/index.html
+git commit -m "docs: merge titles from A and B"
+git push
+```
+
+`git diff --check` prints nothing if no marker is left.
+
+The PR turns green. A approves. B merges.
+
+**Checkpoint 2:** the PR shows **Merged** and the conflict banner is gone. Paste a screenshot in chat.
+
+## Lab 3: Watch the staging deploy (15 min)
+
+Every merge into `staging` starts the workflow. You merged at least 2 PRs, so you have 2 or more runs.
+
+### 3.1 Watch the run
+
+1. In GitHub open **Actions**, then the workflow **deploy**. Click the newest run on branch `staging`.
+2. Open the job **deploy-staging**. Read the steps in order and say what each does:
+
+| Step | What it does |
+|---|---|
+| Job `deploy-staging` | Runs only for the `staging` branch. `main` has its own job `deploy-prod`. |
+| Build zip | Checks the files. Packs the site into `site.zip`. Writes `release.txt` (the commit id). |
+| Configure AWS credentials | Gets a short-lived AWS token with OIDC. No stored key. |
+| Upload and deploy | Puts the zip in a private S3 bucket. Then sends the deploy command to the staging server. |
+
+3. In the last step, find the line that starts with `DEPLOYED staging/`.
+4. This log is public. If you ever see an AWS account number in it, tell the trainer.
+
+Expected: all steps green. If your run says **Canceled**, that is normal. Another merge came right after yours. The newer run includes your change too.
+
+### 3.2 Check in the browser
+
+Open these three pages:
+
+```text
+http://<STAGING-HOSTNAME>/participants/<username>/
+http://<STAGING-HOSTNAME>/release.txt
+http://<STAGING-HOSTNAME>/
+```
+
+Expected: your page, a commit id, and the home page with the label `staging` and your name in the list. Press **Ctrl+F5** if you see the old page.
+
+Compare `release.txt` with the commit id on the run page. The first 7 characters should match.
+
+### 3.3 Watch the trainer open the server (watch only)
+
+The trainer shares the screen and opens the staging server. The trainer lists the release folders and shows which one `current` points to. You do not log in to the server. You do not need an AWS account.
+
+**Checkpoint 3:** paste in chat the name of the release folder that `current` points to (read it from the trainer's screen), and the first 7 characters of `release.txt`.
+
+## Lab 4: Promote to production (25 min, trainer drives)
+
+Production changes only by a PR from `staging` into `main`, approved by someone who did not write it.
+
+**Trainer**
+1. Opens one PR: base `main`, compare `staging`, title `release: day 9 class`.
+2. Asks two volunteer pairs to review.
+
+**Volunteer pairs (review the PR)**
+1. Open **Files changed**. Find your page. Check that nothing outside `participants/<username>/` was changed. Reject any change to `.github/`, `assets/` or the root `index.html`.
+2. Leave one inline comment. Example:
+
+```text
+Looks good, only page files.
+```
+
+3. Click **Review changes**, then **Approve**.
+
+**Everyone else (read only)**
+1. Open the PR. Find your page in **Files changed**. Reply in the PR conversation with a check mark emoji.
+2. Open the **Actions** tab and wait.
+
+**Trainer** merges the PR. A `deploy` run starts on `main`. The job `deploy-prod` waits with the message "Waiting for review". The trainer approves the deploy. This is the second gate.
+
+**Everyone: check production**
+
+```text
+http://<PROD-HOSTNAME>/participants/<username>/
+http://<PROD-HOSTNAME>/release.txt
+```
+
+Expected: your page is on production. `release.txt` shows a new commit id. It is not the same as on staging, because the merge makes a new commit. The content is the same.
+
+**Checkpoint 4:** paste the production URL of your page and the first 7 characters of the production `release.txt`.
+
+### Why two gates on production
+
+| Gate | Who | What it stops |
+|---|---|---|
+| PR into `main` needs 1 approval | A person who did not write the change | A bad change reaching `main` |
+| The `production` deploy needs a click | The trainer | A merge that nobody meant to deploy |
+
+## Lab 5: Rollback (15 min, trainer drives, everyone watches)
+
+Pretend the last production release is bad. We go back. The trainer shows one of two ways. You only watch.
+
+- **Option A:** the trainer re-runs an older green deploy from the **Actions** tab. This leaves a record in the Actions history.
+- **Option B:** the trainer points the `current` link on the production server back to the previous release folder. This is faster. It leaves no record in Git.
+
+After the rollback, reload this page. It shows the older commit id:
+
+```text
+http://<PROD-HOSTNAME>/release.txt
+```
+
+Remember: the next merge to `main` deploys again and replaces the rollback. A rollback is a pause, not a fix. Fix the problem in Git, then promote the fix.
+
+**Checkpoint 5:** write in the worksheet which option is faster, and which one leaves a record in Git.
+
+## Worksheet
+
+1. Write the flow in your own words, 6 boxes: PR, merge, GitHub Actions, S3, SSM Run Command, Apache.
+2. Why does the pipeline not use an AWS access key?
+3. Why can the staging deploy not change production?
+4. Why do the servers need no GitHub key and no git?
+5. Rollback: name the two ways and one risk of each.
+6. List three rules you will use in your own team. Example: no direct push, one topic per PR, review by a second person.
+
+## Troubleshooting
+
+| # | Symptom | What to do |
+|---|---|---|
+| 1 | `git push` says `Permission denied (publickey)` | This is a Day 8 SSH key problem. Ask for help in chat. |
+| 2 | `git push` is rejected on `feature/...` with "fetch first" | Run the command below the table, then push again. |
+| 3 | PR base is `main` by mistake | On the PR page click **Edit** (top right). Change the base to `staging`. |
+| 4 | `fatal: A branch named ... already exists` | You did that step before. Use `git switch <branch>`. |
+| 5 | `Everything up-to-date` on the push test | You have no new commit. Do the commit first (Lab 1.6). |
+| 6 | Merge button is grey | You need 1 approval from another person, or the branch has conflicts. |
+| 7 | Run is red at "Configure AWS credentials" | Tell the trainer. Do not retry 10 times. |
+| 8 | Page does not open | Check your hosts file (Lab 0). Try a private window. |
+| 9 | Page is the old one | Press Ctrl+F5. Check `release.txt`. |
+| 10 | Run is red at "Upload and deploy" | Tell the trainer. The old site stays up. |
+| 11 | Where do I log in to the server? | You do not. The trainer does it on the shared screen. |
+| 12 | Run says "Canceled" | Normal when many people merge together. |
+| 13 | The **check** on your PR is red | Read the line that starts with `FAIL:`. Fix it and push again. |
+| 14 | The production run says "Waiting for review" | Normal. The trainer must click Approve. |
+
+For problem 2:
+
+```bash
+git pull --no-rebase origin feature/<username>-hello
+```
+
+## Official documentation
+
+- Re-running workflows and jobs: https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/re-running-workflows-and-jobs
+- About protected branches: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+- About pull request reviews: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews
+- Managing environments for deployment: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
