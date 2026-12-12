@@ -9,7 +9,13 @@ Today you learn Git and GitHub. Today there is **no deploy** and **no AWS**. You
 ## Before you start
 
 - Windows: use **Git Bash** for every command. Mac and Linux: use **Terminal**.
-- Replace `<username>` with your **GitHub username**. Do not type the `<` and `>`.
+- Never type `<` or `>` in a command. The shell reads `<` as a redirect and the command fails. Set your name **once** in each terminal window (lower case GitHub username):
+
+```bash
+U="your-github-username"
+```
+
+  Every command below uses `"$U"`. Opened a new terminal window? Run the `U=` line again. Check: `echo "$U"` prints your name.
 - The repo owner is always `BermudezJimmel`.
 - Branch name rule: `feature/<username>-<task>`. Folder rule: `participants/<username>/`.
 - "Expected" shows what you should see. Your output can differ a little.
@@ -21,7 +27,8 @@ Today you learn Git and GitHub. Today there is **no deploy** and **no AWS**. You
 3. Install **Git**: https://git-scm.com/downloads. On Windows, choose the default options. This also gives you Git Bash.
 4. Install **VS Code**: https://code.visualstudio.com/
 5. In GitHub go to Settings, then Emails. Tick **Keep my email addresses private**. Write down your noreply address. It looks like `12345678+yourname@users.noreply.github.com`.
-6. Tell the trainer who your **buddy** is. You review each other's work.
+6. Make your **SSH key** (Lab 1, steps 1 to 6). Send the trainer a screenshot of the `Hi <username>!` message. This saves 15 minutes in class. No SSH? Use the HTTPS option in Lab 1.
+7. Tell the trainer who your **buddy** is. You review each other's work.
 
 Check Git:
 
@@ -48,7 +55,16 @@ git config --global user.name "Your Name"
 git config --global user.email "12345678+yourname@users.noreply.github.com"
 ```
 
-3. Check.
+3. Two safety settings. The first stops Git from guessing your name and email from your computer name (a Mac does this). The second makes `git pull` work when two people changed the same branch.
+
+```bash
+git config --global user.useConfigOnly true
+git config --global pull.rebase false
+```
+
+Windows only: Git Bash may print `warning: ... LF will be replaced by CRLF`. This is normal. Ignore it.
+
+4. Check.
 
 ```bash
 git config --global --list
@@ -56,7 +72,7 @@ git config --global --list
 
 Expected: you see `user.name` and `user.email` with `users.noreply.github.com`.
 
-**Checkpoint 0:** this command prints a `users.noreply.github.com` address.
+**Checkpoint 0:** this command prints an address that **ends with** `users.noreply.github.com`. If it prints anything else, redo step 2.
 
 ```bash
 git config --global user.email
@@ -65,6 +81,8 @@ git config --global user.email
 ## Lab 1: SSH key (or HTTPS login)
 
 Goal: your computer can talk to GitHub without a password each time.
+
+Do steps 1 to 6 **before class**. In class you only run step 6 again (15 minutes).
 
 You make a **key pair**. The **private** key stays on your computer. The **public** key goes to GitHub. Never share the private key (the file without `.pub`).
 
@@ -76,7 +94,7 @@ You make a **key pair**. The **private** key stays on your computer. The **publi
 ls -al ~/.ssh
 ```
 
-If you see `id_ed25519` and `id_ed25519.pub`, you already have a key. Skip to step 3.
+If you see `id_ed25519` and `id_ed25519.pub`, you already have a key. Skip to step 3. If you see `No such file or directory`, that is fine. You have no key yet. Go to step 2.
 
 2. Make a new key. Press **Enter** for the file name. Type a passphrase and remember it. Use your own noreply email in the command.
 
@@ -92,6 +110,8 @@ ssh-add ~/.ssh/id_ed25519
 ```
 
 Expected: `Identity added: ...`
+
+Windows: the agent lives only in that one Git Bash window. **If you open a new Git Bash window, run both commands again.** If you do not, Git asks for your passphrase on every push.
 
 4. Copy the **public** key. Pick the command for your system.
 
@@ -131,7 +151,15 @@ Hi <username>! You've successfully authenticated, but GitHub does not provide sh
 
 ### Option B: HTTPS login (use this if SSH is stuck after 5 minutes)
 
-Use the HTTPS clone link in Lab 2. Git opens a browser window to sign in. Do not type your GitHub password in the terminal. More help: https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git
+Use the HTTPS clone link in Lab 2. More help: https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git
+
+- **Windows:** Git Bash already has Git Credential Manager. On your first push, a browser window opens. Sign in to GitHub there. Nothing to install.
+- **Mac with no Homebrew (nothing to install):** use a **Personal Access Token** (a long password for one job).
+  1. GitHub: your picture, **Settings**, **Developer settings** (bottom of the left menu), **Personal access tokens**, **Tokens (classic)**, **Generate new token (classic)**.
+  2. Note: `LU workshop`. Expiration: 7 days. Tick only **repo**. Click **Generate token**. Copy it now. GitHub shows it once.
+  3. On your first push, Git asks `Username`. Type your GitHub username. It asks `Password`. **Paste the token.** Do not type your GitHub password. GitHub refuses it.
+  4. Never put the token in a file, in chat or in the repo. Delete it on the same page after class.
+- Other ways: `brew install --cask git-credential-manager` (needs Homebrew), or `gh auth login` (needs the GitHub CLI).
 
 **Checkpoint 1:** Option A says `Hi <username>!`. For Option B, this command lists `refs/heads/main`:
 
@@ -186,12 +214,16 @@ Expected: `On branch main` and `nothing to commit, working tree clean`.
 code .
 ```
 
+If you see `command not found: code`, open VS Code and click **File**, then **Open Folder**. Pick the `lu-workshop-site` folder inside your `lu-workshop` folder.
+
 6. Switch to `staging`. This is the shared test branch.
 
 ```bash
 git switch staging
 git pull
 ```
+
+The folder `workshop-guide/` may not show on `staging`. That is fine. Keep this guide open in your browser: https://github.com/BermudezJimmel/lu-workshop-site/tree/main/workshop-guide
 
 **Checkpoint 2:** `git branch` shows `* staging`.
 
@@ -210,16 +242,15 @@ git switch staging
 git pull
 ```
 
-2. Make your branch. Example: `feature/alice-hello`.
+2. Make your branch. Example: `feature/alice-hello`. (Your `U` variable is set. If not, see "Before you start".)
 
 ```bash
-git switch -c feature/<username>-hello
+git switch -c "feature/$U-hello"
 ```
 
-3. Copy the template to your own folder. Put your GitHub username in the first line.
+3. Copy the template to your own folder.
 
 ```bash
-U="your-github-username"
 cp -r participants/_template "participants/$U"
 ```
 
@@ -264,12 +295,12 @@ rm .env .DS_Store
 7. Stage only your folder, then save the commit. Do **not** use `git add .` today.
 
 ```bash
-git add participants/<username>/
+git add "participants/$U/"
 git status
-git commit -m "Add <username> page"
+git commit -m "Add $U page"
 ```
 
-8. See your history.
+8. See your history. (Optional. Skip it if you are late.)
 
 ```bash
 git log --oneline -3
@@ -286,7 +317,7 @@ Goal: your branch is on GitHub and a pull request (PR) asks to merge it into `st
 1. Push your branch.
 
 ```bash
-git push -u origin feature/<username>-hello
+git push -u origin "feature/$U-hello"
 ```
 
 2. In the browser open https://github.com/BermudezJimmel/lu-workshop-site . A yellow banner shows **Compare & pull request**. Click it. No banner? Click **Pull requests**, then **New pull request**.
@@ -316,7 +347,7 @@ Goal: someone else reads your change before it is merged.
 1. Open your **buddy's** PR from the class chat. Click **Files changed**.
 2. Check: only their own folder changed. No secrets. Hover over a line and click the blue `+` to write one comment.
 3. Click **Review changes**. Write one sentence. Choose **Approve**. Click **Submit review**. You cannot approve your own PR.
-4. Wait for your buddy to approve **your** PR.
+4. Wait for your buddy to approve **your** PR. No buddy ready after 3 minutes? Tell the trainer. You join a group of 3.
 5. Merge **your own** PR: **Merge pull request**, then **Confirm merge**. Then click **Delete branch**.
 6. Update your computer.
 
@@ -324,7 +355,7 @@ Goal: someone else reads your change before it is merged.
 git switch staging
 git pull
 git fetch --prune
-git branch -d feature/<username>-hello
+git branch -d "feature/$U-hello"
 ```
 
 If `git branch -d` says `not fully merged`, your PR is not merged yet. Do not use `-D`.
@@ -358,7 +389,7 @@ Use `README.md` only. Never `index.html`. You need a **new commit**. If you push
 ```bash
 git switch main
 git pull
-echo "<!-- direct push test by <username> -->" >> README.md
+echo "<!-- direct push test by $U -->" >> README.md
 git add README.md
 git commit -m "Test: direct push to main"
 ```
@@ -398,14 +429,6 @@ If the push **worked**, tell the trainer right away. Do not push anything else.
 
 Day 9 uses this same repo. Keep your local clone. Do not delete the repo. Do not delete your SSH key.
 
-Homework (optional): make another branch and add a second page in your folder. Open a PR into `staging`.
-
-```bash
-git switch staging
-git pull
-git switch -c feature/<username>-about
-```
-
 ## Secrets and Git (read only)
 
 - A secret is a password, an API key, a private key (`id_ed25519`), or a `.env` file.
@@ -424,14 +447,14 @@ git diff --staged
 | # | Problem | Fix |
 |---|---|---|
 | 1 | `403` or `Permission denied` on **push** | You have not accepted the invite, or the username was wrong. Open the invite email, or look at https://github.com/notifications . Tell the trainer your exact username. |
-| 2 | Git asks for the passphrase on every push (Windows) | Use Option B (HTTPS), or ask the trainer. |
+| 2 | Git asks for the passphrase on every push (Windows) | In a new Git Bash window, run `eval "$(ssh-agent -s)"` and `ssh-add ~/.ssh/id_ed25519` again. Still asks? Open **PowerShell** and run: `git config --global core.sshCommand "C:/Windows/System32/OpenSSH/ssh.exe"` (the Windows OpenSSH agent and Git for Windows can conflict). Or use Option B (HTTPS). |
 | 3 | `Permission denied (publickey)` | The key is not added to GitHub, or the agent does not hold it. Run the two commands below the table. Check that you pasted the `.pub` file. |
-| 4 | `Bad configuration option: usekeychain` (macOS) | Ask the trainer. |
-| 5 | `Please tell me who you are` when committing | Do Lab 0, step 2. |
+| 4 | `Bad configuration option: usekeychain` (macOS) | Open `~/.ssh/config`. Under the line `Host github.com`, add a new line `  IgnoreUnknown UseKeychain`. Save. Try again. |
+| 5 | `Please tell me who you are` when committing | Do Lab 0, steps 2 and 3. |
 | 6 | The direct push to `main` was accepted | Tell the trainer right away. |
 | 7 | `Everything up-to-date` in Lab 6 | You had no new commit. Make the test commit first. |
-| 8 | `! [rejected] ... (fetch first)` | Run `git pull`, then push again. Never use `--force`. |
-| 9 | The PR shows many files you did not change | You branched from an old `staging`, or used `git add .`. Ask the trainer. Do not merge. |
+| 8 | `! [rejected] ... (fetch first)` or `non-fast-forward` | Run `git pull --no-rebase`, then push again. (Plain `git pull` can stop with `Need to specify how to reconcile divergent branches`. Lab 0 step 4 fixes this.) Never use `--force`. |
+| 9 | The PR shows many files you did not change | You branched from an old `staging`, or used `git add .`. Do not merge. Ask the trainer. |
 | 10 | The PR base is `main` | Edit the PR. Change the base to `staging`. |
 | 11 | `Your local changes would be overwritten by checkout` | You have unsaved changes. Commit them first. Ask the trainer. |
 | 12 | `git branch -d` says not fully merged | The PR is not merged yet. Merge it first. Do not use `-D`. |

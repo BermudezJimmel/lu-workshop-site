@@ -1,0 +1,46 @@
+name: preflight
+
+# Trainer only. Prints the OIDC "sub" claim and tests that each role can be assumed.
+# Run on branch staging (staging job) and on branch main (prod job, waits for your approval).
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    if: ${{ github.ref_name != 'main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - name: Print the OIDC subject claim (not the token)
+        run: bash .github/scripts/print-sub.sh
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.ROLE_STAGING_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Show only the role name
+        run: aws sts get-caller-identity --query Arn --output text | awk -F/ '{print $2}'
+
+  prod:
+    if: ${{ github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - name: Print the OIDC subject claim (not the token)
+        run: bash .github/scripts/print-sub.sh
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.ROLE_PROD_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Show only the role name
+        run: aws sts get-caller-identity --query Arn --output text | awk -F/ '{print $2}'
