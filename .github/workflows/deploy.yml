@@ -1,0 +1,64 @@
+name: deploy
+
+on:
+  push:
+    branches: [staging, main]
+
+# One deploy per branch at a time. A waiting run can be replaced by a newer one.
+# That is fine: the newer run contains the older change too.
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-staging:
+    # Does nothing until the trainer sets the repository variable DEPLOY_ENABLED=true (Day 9 only).
+    if: ${{ github.ref_name == 'staging' && vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # ask GitHub for the OIDC token
+      contents: read    # checkout
+    env:
+      TARGET: staging
+      ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - name: Build zip (checks symlinks, size, folder names)
+        run: bash .github/scripts/build.sh "$TARGET"
+      - name: Configure AWS credentials (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.ROLE_STAGING_ARN }}
+          role-session-name: gha-${{ github.run_id }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Upload and deploy
+        run: bash .github/scripts/ssm-deploy.sh
+
+  deploy-prod:
+    if: ${{ github.ref_name == 'main' && vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    # The run stops here until the reviewer set on the Environment clicks Approve.
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      TARGET: prod
+      ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - name: Build zip (checks symlinks, size, folder names)
+        run: bash .github/scripts/build.sh "$TARGET"
+      - name: Configure AWS credentials (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.ROLE_PROD_ARN }}
+          role-session-name: gha-${{ github.run_id }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Upload and deploy
+        run: bash .github/scripts/ssm-deploy.sh
