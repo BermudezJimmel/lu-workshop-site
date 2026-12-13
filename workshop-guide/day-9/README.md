@@ -7,13 +7,19 @@ Simple rule for today: **nobody types on the servers to deploy. A merge deploys.
 ## Before you start
 
 - Windows: use **Git Bash**. Mac and Linux: use **Terminal**.
-- Replace `<username>` with your **GitHub username** (lower case). Do not type the `<` and `>`.
+- Never type `<` or `>` in a command. The shell reads `<` as a redirect. Set your name once in each terminal window (lower case GitHub username). New window? Run the line again.
+
+```bash
+U="your-github-username"
+```
+
+  Commands below use `"$U"`.
 - Branch name rule: `feature/<username>-<task>`. Folder rule: `participants/<username>/`.
 - Work in pairs: **A** and **B**. The trainer assigns the pairs.
 - This repo is public. Never paste a secret or an AWS account number in a PR, a comment or the chat.
 - Labs 4 and 5 are led by the trainer. You watch and check in your browser.
 
-If you fall behind, skip the "Try this" boxes first.
+If you fall behind, ask the trainer which step to skip. Times are estimates. They were not measured with a real class.
 
 ## Schedule
 
@@ -22,11 +28,11 @@ If you fall behind, skip the "Try this" boxes first.
 | 00:00 to 01:00 | Slides and demo | Trainer |
 | 01:00 to 01:10 | Lab 0: Get ready | Everyone |
 | 01:10 to 01:35 | Lab 1: Pull request and review | Pairs |
-| 01:35 to 01:55 | Lab 2: Merge conflict | Pairs |
-| 01:55 to 02:00 | Pause | Everyone |
-| 02:00 to 02:15 | Lab 3: Watch the staging deploy | Pairs, trainer shares the screen |
-| 02:15 to 02:40 | Lab 4: Promote to production | Trainer drives |
-| 02:40 to 02:55 | Lab 5: Rollback | Trainer drives |
+| 01:35 to 02:00 | Lab 2: Merge conflict | Pairs |
+| 02:00 to 02:02 | Pause | Everyone |
+| 02:02 to 02:17 | Lab 3: Watch the staging deploy | Pairs, trainer shares the screen |
+| 02:17 to 02:42 | Lab 4: Promote to production | Trainer drives |
+| 02:42 to 02:55 | Lab 5: Rollback (one option) | Trainer drives |
 | 02:55 to 03:00 | Worksheet and questions | Everyone |
 
 ## What we build today
@@ -40,6 +46,7 @@ PR -> merge -> GitHub Actions -> S3 artifact -> SSM Run Command -> Apache on EC2
 | `main` | Production. Real users see this. |
 | `staging` | Test place. Pull requests land here first. |
 | `feature/<username>-<task>` | Your own branch for your change. |
+| Names in AWS | You have no AWS resources. Shared things use `lu-<env>` or `lu-<role>`, for example `lu-staging` and `lu-prod`. |
 | GitHub Actions | A robot in GitHub. It runs when something is merged. |
 | OIDC | The robot proves who it is with a short-lived token. No AWS password is stored in GitHub. |
 | S3 bucket | A private box. The robot puts a zip of the site in it. |
@@ -58,6 +65,8 @@ Your page is `participants/<username>/index.html`. Only you edit your page. **Ne
 | 3 | Day 8 access works | SSH: `ssh -T git@github.com` says `Hi <username>!`. HTTPS: `git ls-remote` lists `refs/heads/main` |
 | 4 | Git name and email are set | `git config user.name` and `git config user.email` |
 | 5 | You know your pair partner | The trainer assigns |
+| 5a | Pull works | `git config --global pull.rebase false` (safe to run again). `git config pull.rebase` prints `false` |
+| 5b | Hosts lines added (Lab 0, step 3). Do this **before class**. It needs admin rights on your laptop | No admin rights? Tell the trainer before class. You will watch the trainer's screen for Labs 3 to 5 |
 | 6 | You need no AWS account | Nothing to check |
 
 Quick checks:
@@ -93,7 +102,8 @@ If you already have the folder from Day 8, skip the clone. Run the next commands
 2. Update `staging`.
 
 ```bash
-cd lu-workshop-site
+cd ~/lu-workshop/lu-workshop-site
+git config --global pull.rebase false
 git switch staging
 git pull origin staging
 ls
@@ -101,12 +111,25 @@ ls
 
 Expected: you see `index.html`, `assets`, `participants`, `README.md`.
 
-3. Add the hosts lines the trainer shows in chat. Windows: edit `C:\Windows\System32\drivers\etc\hosts` as administrator. Mac and Linux: run `sudo nano /etc/hosts`. Paste the two lines the trainer gives you. They look like this:
+`No such file or directory`? You cloned in another place. Clone again (step 1), then run the `cd` line.
+
+3. Add the hosts lines the trainer shows in chat. Do this before class if you can. The two lines look like this:
 
 ```text
 <STAGING-LB-IP>  <STAGING-HOSTNAME>
 <PROD-LB-IP>     <PROD-HOSTNAME>
 ```
+
+**Windows** (needs admin rights):
+
+1. Click Start. Type `Notepad`. **Right-click** Notepad, then **Run as administrator**, then **Yes**.
+2. In Notepad click **File**, then **Open**. Type `C:\Windows\System32\drivers\etc\hosts` in the file name box. No file shows? Change the file type box from "Text Documents" to **All Files**.
+3. Go to the end of the file. Paste the two lines. Click **File**, then **Save**.
+4. Cannot save, or no admin rights? Stop. Tell the trainer. You watch the trainer's screen for Labs 3 to 5.
+
+**Mac and Linux:** run `sudo nano /etc/hosts`. Paste the two lines at the end. Press Ctrl+O, Enter, Ctrl+X. It asks for your laptop password.
+
+The browser says **Not secure**. That is normal today, because the pages use `http`. Old page? Press Ctrl+F5. On Windows you can also run `ipconfig /flushdns` in Command Prompt.
 
 4. Open `http://<STAGING-HOSTNAME>/` in the browser. Expected: the "LU Workshop Site" page.
 5. Open `http://<STAGING-HOSTNAME>/release.txt`. Expected: a long commit id. This tells you which version is live.
@@ -121,34 +144,37 @@ Commit message rule: `type: short sentence`. Types: `feat`, `fix`, `docs`, `chor
 
 ### 1.1 A: make your page on a feature branch
 
-Replace `<username>` with your GitHub username **everywhere**, including inside the page text, before you press Enter. If your page already exists from Day 8, this replaces it. That is fine.
+Set your name first (your `U` line from "Before you start"). The page gets your name by itself. You do not edit anything inside the next box. If your page already exists from Day 8, this replaces it. That is fine. Missed Day 8? Start here. This step makes your folder.
 
 ```bash
+[ -n "$U" ] || echo "STOP. U is empty. Run the U= line first, then paste this block again."
 git switch staging
 git pull origin staging
-git switch -c feature/<username>-hello
-mkdir -p participants/<username>
-cat > participants/<username>/index.html <<'EOF'
+git switch -c "feature/${U:?}-day9"
+mkdir -p "participants/${U:?}"
+cat > "participants/${U:?}/index.html" <<EOF
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Hello</title></head>
 <body>
-  <h1>Hello from <username></h1>
+  <h1>Hello from $U</h1>
   <p>My favorite AWS service: CHANGE-ME</p>
 </body>
 </html>
 EOF
-git add participants/<username>/index.html
+git add "participants/$U/index.html"
 git commit -m "feat: add my participant page"
-git push -u origin feature/<username>-hello
+git push -u origin "feature/$U-day9"
 ```
 
-Expected (last lines): `* [new branch] feature/<username>-hello -> feature/<username>-hello`
+The branch is `feature/<username>-day9`. It does not clash with your Day 8 branch `feature/<username>-hello`.
+
+Expected (last lines): `* [new branch] feature/<username>-day9 -> feature/<username>-day9` (with your name)
 
 ### 1.2 A: open the PR into `staging`
 
 1. In GitHub, click **Pull requests**, then **New pull request**.
-2. **base: staging**, **compare: feature/<username>-hello**. The base must be `staging`, not `main`.
+2. **base: staging**, **compare: feature/<username>-day9**. The base must be `staging`, not `main`.
 3. Title:
 
 ```text
@@ -172,10 +198,10 @@ Please name your favorite AWS service. Not CHANGE-ME.
 
 ### 1.4 A: fix and push
 
-Open `participants/<username>/index.html`. Replace `CHANGE-ME` with a real answer. Save. Then:
+Open your `participants/<your-username>/index.html` in VS Code. Replace `CHANGE-ME` with a real answer. Save. Then:
 
 ```bash
-git add participants/<username>/index.html
+git add "participants/$U/index.html"
 git commit -m "fix: name my favorite service"
 git push
 ```
@@ -185,66 +211,55 @@ The new commit shows up in the PR. Reply to B's comment. Click **Resolve convers
 ### 1.5 B: approve and merge
 
 1. **Files changed**, then **Review changes**, then **Approve**, then **Submit review**.
-2. **Conversation** tab, then **Merge pull request**, then **Confirm merge**.
+2. **Conversation** tab, then **Merge pull request**, then **Confirm merge**. Use the plain **Merge commit** button, not Squash or Rebase.
 
 Expected: a purple **Merged** badge. Open the **Actions** tab. A run named `deploy` starts for `staging`. Lab 3 follows this run.
 
-You also see a small check named **check** on your PR. Green means no symlink, no file over 5 MB, folder name OK. Reviewer: do not approve if it is red.
+You also see a small check named **check** on your PR. Green means no symlink, no file over 5 MB, folder name OK. A red X means: reviewer, do not approve yet.
 
-### 1.6 Try this (2 min)
-
-Direct push is blocked. You need a commit first, or Git says `Everything up-to-date`. Use `README.md`.
-
-```bash
-git switch staging
-git pull origin staging
-echo "direct push test" >> README.md
-git add README.md
-git commit -m "chore: direct push test"
-git push origin staging
-```
-
-Expected: the push is **rejected** with a message about a protected branch. Nothing reaches the repo.
-
-Undo your local test commit. Warning: this deletes unsaved work in this folder. Run it only here, now.
-
-```bash
-git reset --hard origin/staging
-```
+The direct-push test is Day 8 Lab 6B. We do not repeat it today.
 
 **Checkpoint 1:** paste a screenshot of your **Merged** PR in chat. It shows B's inline comment and the approval.
 
-## Lab 2: Merge conflict (20 min, pairs)
+## Lab 2: Merge conflict (25 min, pairs)
 
 Goal: A and B change the **same line** of **A's page** from two branches. B's PR conflicts. B fixes it.
+
+Set two variables. `U` is **your** username. `A` is the username of **A**. A and B both use A's page. For A, the two are the same.
+
+```bash
+U="your-github-username"
+A="a-github-username"
+```
 
 **Both** update `staging`:
 
 ```bash
+[ -n "$U" ] && [ -n "$A" ] || echo "STOP. U or A is empty. Run the U= and A= lines first, then paste this block again."
 git switch staging
 git pull origin staging
 ```
 
-**A:** use A's username in the commands.
+**A:**
 
 ```bash
-git switch -c feature/<A-username>-title
-sed -i.bak 's#<h1>.*</h1>#<h1>Title by A</h1>#' participants/<A-username>/index.html && rm participants/<A-username>/index.html.bak
-git add participants/<A-username>/index.html
+git switch -c "feature/${U:?}-title"
+sed -i.bak 's#<h1>.*</h1>#<h1>Title by A</h1>#' "participants/$A/index.html" && rm "participants/$A/index.html.bak"
+git add "participants/$A/index.html"
 git commit -m "docs: title by A"
-git push -u origin feature/<A-username>-title
+git push -u origin "feature/$U-title"
 ```
 
 Open a PR into **staging**.
 
-**B:** do this before A merges. Use **A's** username in the file path and your own username in the branch name.
+**B:** do this before A merges. The file path uses **A's** username (`$A`). The branch name uses your own (`$U`).
 
 ```bash
-git switch -c feature/<B-username>-title
-sed -i.bak 's#<h1>.*</h1>#<h1>Title by B</h1>#' participants/<A-username>/index.html && rm participants/<A-username>/index.html.bak
-git add participants/<A-username>/index.html
+git switch -c "feature/${U:?}-title"
+sed -i.bak 's#<h1>.*</h1>#<h1>Title by B</h1>#' "participants/$A/index.html" && rm "participants/$A/index.html.bak"
+git add "participants/$A/index.html"
 git commit -m "docs: title by B"
-git push -u origin feature/<B-username>-title
+git push -u origin "feature/$U-title"
 ```
 
 Open a PR into **staging**.
@@ -256,10 +271,12 @@ If `sed -i.bak` fails, edit the `<h1>` line by hand.
 **B: fix it on your computer**
 
 ```bash
-git switch feature/<B-username>-title
+git switch "feature/$U-title"
 git fetch origin
-git merge origin/staging
+git merge --no-edit origin/staging
 ```
+
+`--no-edit` keeps Git from opening a text editor. Stuck in the editor (vim)? Press Esc, type `:wq`, press Enter.
 
 Expected:
 
@@ -279,12 +296,14 @@ Open the file. You see this:
 ```
 
 1. Decide the final text with A. Example: `<h1>Title by A and B</h1>`.
-2. Delete the three marker lines. Keep only the final line.
+2. Fix the file. Two ways:
+   - By hand: delete the three marker lines. Keep only the final line.
+   - In VS Code: buttons show above the conflict. **Accept Current Change** keeps your text (B). **Accept Incoming Change** keeps A's text. **Accept Both Changes** keeps both. Pick one, then edit the line to the final text.
 3. Finish:
 
 ```bash
 git diff --check
-git add participants/<A-username>/index.html
+git add "participants/$A/index.html"
 git commit -m "docs: merge titles from A and B"
 git push
 ```
@@ -321,12 +340,14 @@ Expected: all steps green. If your run says **Canceled**, that is normal. Anothe
 Open these three pages:
 
 ```text
-http://<STAGING-HOSTNAME>/participants/<username>/
+http://<STAGING-HOSTNAME>/participants/<your-username>/
 http://<STAGING-HOSTNAME>/release.txt
 http://<STAGING-HOSTNAME>/
 ```
 
-Expected: your page, a commit id, and the home page with the label `staging` and your name in the list. Press **Ctrl+F5** if you see the old page.
+Type your own username in the first line. Do not type the `<` and `>`.
+
+Expected: your page, a commit id, and the home page with the label `staging` and your user name (your folder name) in the list. Press **Ctrl+F5** if you see the old page.
 
 Compare `release.txt` with the commit id on the run page. The first 7 characters should match.
 
@@ -378,9 +399,9 @@ Expected: your page is on production. `release.txt` shows a new commit id. It is
 | PR into `main` needs 1 approval | A person who did not write the change | A bad change reaching `main` |
 | The `production` deploy needs a click | The trainer | A merge that nobody meant to deploy |
 
-## Lab 5: Rollback (15 min, trainer drives, everyone watches)
+## Lab 5: Rollback (13 min, trainer drives, everyone watches)
 
-Pretend the last production release is bad. We go back. The trainer shows one of two ways. You only watch.
+Pretend the last production release is bad. We go back. The trainer shows **one** of two ways live and explains the other. You only watch. (Both are on the slide "Rollback: Two Ways".) Both need the trainer's morning test run. Without it, the trainer explains both and does not run them.
 
 - **Option A:** the trainer re-runs an older green deploy from the **Actions** tab. This leaves a record in the Actions history.
 - **Option B:** the trainer points the `current` link on the production server back to the previous release folder. This is faster. It leaves no record in Git.
@@ -393,7 +414,7 @@ http://<PROD-HOSTNAME>/release.txt
 
 Remember: the next merge to `main` deploys again and replaces the rollback. A rollback is a pause, not a fix. Fix the problem in Git, then promote the fix.
 
-**Checkpoint 5:** write in the worksheet which option is faster, and which one leaves a record in Git.
+**Checkpoint 5:** write in the worksheet which option is faster, and which one leaves a record in Git. You saw one live. The other is on the slide.
 
 ## Worksheet
 
@@ -412,10 +433,11 @@ Remember: the next merge to `main` deploys again and replaces the rollback. A ro
 | 2 | `git push` is rejected on `feature/...` with "fetch first" | Run the command below the table, then push again. |
 | 3 | PR base is `main` by mistake | On the PR page click **Edit** (top right). Change the base to `staging`. |
 | 4 | `fatal: A branch named ... already exists` | You did that step before. Use `git switch <branch>`. |
-| 5 | `Everything up-to-date` on the push test | You have no new commit. Do the commit first (Lab 1.6). |
+| 5 | `Everything up-to-date` on a push | You have no new commit. Make a commit first. |
+| 5a | `No such file or directory: username` or `syntax error near unexpected token` | You typed `<` or `>` in a command. Set `U="your-github-username"` and use `"$U"`. |
 | 6 | Merge button is grey | You need 1 approval from another person, or the branch has conflicts. |
 | 7 | Run is red at "Configure AWS credentials" | Tell the trainer. Do not retry 10 times. |
-| 8 | Page does not open | Check your hosts file (Lab 0). Try a private window. |
+| 8 | Page does not open | Check your hosts file (Lab 0, step 3). Try a private window. Windows: run `ipconfig /flushdns`. |
 | 9 | Page is the old one | Press Ctrl+F5. Check `release.txt`. |
 | 10 | Run is red at "Upload and deploy" | Tell the trainer. The old site stays up. |
 | 11 | Where do I log in to the server? | You do not. The trainer does it on the shared screen. |
@@ -426,7 +448,7 @@ Remember: the next merge to `main` deploys again and replaces the rollback. A ro
 For problem 2:
 
 ```bash
-git pull --no-rebase origin feature/<username>-hello
+git pull --no-rebase origin "feature/$U-day9"
 ```
 
 ## Official documentation
