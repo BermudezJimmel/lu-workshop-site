@@ -348,7 +348,7 @@ Goal: someone else reads your change before it is merged.
 2. Check: only their own folder changed. No secrets. Hover over a line and click the blue `+` to write one comment.
 3. Click **Review changes**. Write one sentence. Choose **Approve**. Click **Submit review**. You cannot approve your own PR.
 4. Wait for your buddy to approve **your** PR. No buddy ready after 3 minutes? Tell the trainer. You join a group of 3.
-5. Merge **your own** PR: **Merge pull request**, then **Confirm merge**. Then click **Delete branch**.
+5. Merge **your own** PR: **Merge pull request**, then **Confirm merge**. Use the plain **Merge commit** button. Do not choose Squash or Rebase. Then click **Delete branch**.
 6. Update your computer.
 
 ```bash
@@ -358,7 +358,7 @@ git fetch --prune
 git branch -d "feature/$U-hello"
 ```
 
-If `git branch -d` says `not fully merged`, your PR is not merged yet. Do not use `-D`.
+If `git branch -d` says `not fully merged`, first check the PR on GitHub. If it says **Merged** (purple), the work is safe. This happens when someone used Squash or Rebase. Then run `git branch -D "feature/$U-hello"` for this one branch only. If the PR is **not** Merged, do not delete the branch. Wait for the merge.
 
 7. Look at the merged work.
 
@@ -457,7 +457,7 @@ git diff --staged
 | 9 | The PR shows many files you did not change | You branched from an old `staging`, or used `git add .`. Do not merge. Ask the trainer. |
 | 10 | The PR base is `main` | Edit the PR. Change the base to `staging`. |
 | 11 | `Your local changes would be overwritten by checkout` | You have unsaved changes. Commit them first. Ask the trainer. |
-| 12 | `git branch -d` says not fully merged | The PR is not merged yet. Merge it first. Do not use `-D`. |
+| 12 | `git branch -d` says not fully merged | Open the PR on GitHub. Says **Merged**? Then the work is safe (Squash or Rebase was used). Delete this one branch with `git branch -D "feature/$U-hello"`. Not merged? Wait for the merge. Never use `-D` before you check. |
 | 13 | I committed `.env` or a key by mistake | Stop. Do not push. Tell the trainer. If you did not push yet, run the command below the table. |
 
 For problem 3:

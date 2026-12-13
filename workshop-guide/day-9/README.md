@@ -102,7 +102,7 @@ If you already have the folder from Day 8, skip the clone. Run the next commands
 2. Update `staging`.
 
 ```bash
-cd lu-workshop-site
+cd ~/lu-workshop/lu-workshop-site
 git config --global pull.rebase false
 git switch staging
 git pull origin staging
@@ -110,6 +110,8 @@ ls
 ```
 
 Expected: you see `index.html`, `assets`, `participants`, `README.md`.
+
+`No such file or directory`? You cloned in another place. Clone again (step 1), then run the `cd` line.
 
 3. Add the hosts lines the trainer shows in chat. Do this before class if you can. The two lines look like this:
 
@@ -145,11 +147,12 @@ Commit message rule: `type: short sentence`. Types: `feat`, `fix`, `docs`, `chor
 Set your name first (your `U` line from "Before you start"). The page gets your name by itself. You do not edit anything inside the next box. If your page already exists from Day 8, this replaces it. That is fine. Missed Day 8? Start here. This step makes your folder.
 
 ```bash
+[ -n "$U" ] || echo "STOP. U is empty. Run the U= line first, then paste this block again."
 git switch staging
 git pull origin staging
-git switch -c "feature/$U-day9"
-mkdir -p "participants/$U"
-cat > "participants/$U/index.html" <<EOF
+git switch -c "feature/${U:?}-day9"
+mkdir -p "participants/${U:?}"
+cat > "participants/${U:?}/index.html" <<EOF
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Hello</title></head>
@@ -208,7 +211,7 @@ The new commit shows up in the PR. Reply to B's comment. Click **Resolve convers
 ### 1.5 B: approve and merge
 
 1. **Files changed**, then **Review changes**, then **Approve**, then **Submit review**.
-2. **Conversation** tab, then **Merge pull request**, then **Confirm merge**.
+2. **Conversation** tab, then **Merge pull request**, then **Confirm merge**. Use the plain **Merge commit** button, not Squash or Rebase.
 
 Expected: a purple **Merged** badge. Open the **Actions** tab. A run named `deploy` starts for `staging`. Lab 3 follows this run.
 
@@ -232,6 +235,7 @@ A="a-github-username"
 **Both** update `staging`:
 
 ```bash
+[ -n "$U" ] && [ -n "$A" ] || echo "STOP. U or A is empty. Run the U= and A= lines first, then paste this block again."
 git switch staging
 git pull origin staging
 ```
@@ -239,7 +243,7 @@ git pull origin staging
 **A:**
 
 ```bash
-git switch -c "feature/$U-title"
+git switch -c "feature/${U:?}-title"
 sed -i.bak 's#<h1>.*</h1>#<h1>Title by A</h1>#' "participants/$A/index.html" && rm "participants/$A/index.html.bak"
 git add "participants/$A/index.html"
 git commit -m "docs: title by A"
@@ -251,7 +255,7 @@ Open a PR into **staging**.
 **B:** do this before A merges. The file path uses **A's** username (`$A`). The branch name uses your own (`$U`).
 
 ```bash
-git switch -c "feature/$U-title"
+git switch -c "feature/${U:?}-title"
 sed -i.bak 's#<h1>.*</h1>#<h1>Title by B</h1>#' "participants/$A/index.html" && rm "participants/$A/index.html.bak"
 git add "participants/$A/index.html"
 git commit -m "docs: title by B"
