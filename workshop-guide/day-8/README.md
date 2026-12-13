@@ -2,6 +2,8 @@
 
 [Back to the guide index](../README.md)
 
+Lost on a GitHub screen? Open the [GitHub screen guide](github-ui.md). It shows where to click.
+
 Repo for the class: https://github.com/BermudezJimmel/lu-workshop-site (public)
 
 Today you learn Git and GitHub. Today there is **no deploy** and **no AWS**. You only use Git, GitHub and your browser.
@@ -79,6 +81,8 @@ git config --global user.email
 ```
 
 ## Lab 1: SSH key (or HTTPS login)
+
+Screen guide: [Part 2 (your SSH keys page)](github-ui.md).
 
 Goal: your computer can talk to GitHub without a password each time.
 
@@ -168,6 +172,8 @@ git ls-remote https://github.com/BermudezJimmel/lu-workshop-site.git
 ```
 
 ## Lab 2: Clone the shared repo
+
+Screen guide: [Part 1.4 (the **Code** button)](github-ui.md).
 
 Goal: a copy of `lu-workshop-site` on your computer.
 
@@ -312,6 +318,8 @@ Commit message rules: short first line (under 60 characters), start with a verb,
 
 ## Lab 4: Push and open your first pull request
 
+Screen guide: [Part 4 (open a pull request)](github-ui.md).
+
 Goal: your branch is on GitHub and a pull request (PR) asks to merge it into `staging`.
 
 1. Push your branch.
@@ -342,6 +350,8 @@ If you opened the PR into `main` by mistake: click **Edit** next to the title an
 
 ## Lab 5: Review your buddy's PR and merge into `staging`
 
+Screen guide: [Part 5 (the pull request page)](github-ui.md).
+
 Goal: someone else reads your change before it is merged.
 
 1. Open your **buddy's** PR from the class chat. Click **Files changed**.
@@ -371,6 +381,8 @@ git log --oneline -5
 Conflicts: everybody edits only their own folder, so you should not get conflicts today. Day 9 makes one on purpose.
 
 ## Lab 6: Branch protection
+
+Screen guide: [Part 6 (when a push is refused)](github-ui.md).
 
 Goal: see that `main` and `staging` cannot be changed by a direct push.
 

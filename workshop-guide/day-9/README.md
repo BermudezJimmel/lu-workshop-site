@@ -2,6 +2,8 @@
 
 [Back to the guide index](../README.md)
 
+Lost on a GitHub screen? Open [GitHub Actions step by step](github-actions.md). For pull request screens, see the [Day 8 screen guide](../day-8/github-ui.md).
+
 Simple rule for today: **nobody types on the servers to deploy. A merge deploys.** You use only GitHub and your browser. You get **no AWS access** and **no server access**. The trainer shows every AWS and server step on the shared screen. You only watch those steps.
 
 ## Before you start
@@ -137,6 +139,8 @@ The browser says **Not secure**. That is normal today, because the pages use `ht
 **Checkpoint 0:** type "ready" in chat when steps 1 to 5 work.
 
 ## Lab 1: Pull request and review (25 min, pairs)
+
+Screen guide: [Day 8 screen guide, Parts 4 and 5](../day-8/github-ui.md).
 
 **A = author, B = reviewer.** Swap if you have time.
 
@@ -316,6 +320,8 @@ The PR turns green. A approves. B merges.
 
 ## Lab 3: Watch the staging deploy (15 min)
 
+Screen guide: [Parts 3 and 7](github-actions.md).
+
 Every merge into `staging` starts the workflow. You merged at least 2 PRs, so you have 2 or more runs.
 
 ### 3.1 Watch the run
@@ -358,6 +364,8 @@ The trainer shares the screen and opens the staging server. The trainer lists th
 **Checkpoint 3:** paste in chat the name of the release folder that `current` points to (read it from the trainer's screen), and the first 7 characters of `release.txt`.
 
 ## Lab 4: Promote to production (25 min, trainer drives)
+
+Screen guide: [Parts 5 and 6](github-actions.md).
 
 Production changes only by a PR from `staging` into `main`, approved by someone who did not write it.
 
