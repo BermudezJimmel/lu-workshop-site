@@ -3,7 +3,9 @@
 Laguna University (LU) AWS DevOps Workshop. Hands-on guides for participants.
 
 - [Day 8: Git and GitHub](day-8/README.md)
+  - [Day 8 GitHub screen guide: where to click](day-8/github-ui.md)
 - [Day 9: Pull requests and deployment](day-9/README.md)
+  - [Day 9 GitHub Actions step by step](day-9/github-actions.md)
 
 ## How to use these guides
 
