@@ -115,23 +115,35 @@ Expected: you see `index.html`, `assets`, `participants`, `README.md`.
 
 `No such file or directory`? You cloned in another place. Clone again (step 1), then run the `cd` line.
 
-2. Add the hosts lines the trainer shows in chat. Do this before class if you can. The two lines look like this:
+2. Add the hosts line the trainer shows in chat. Do this before class if you can. It is ONE line: one IP, then both names. It looks like this:
+
+```text
+47.130.165.1    lu-staging.workshop.test lu-prod.workshop.test
+```
+
+Or, one name per line:
 
 ```text
 47.130.165.1  lu-staging.workshop.test
 47.130.165.1  lu-prod.workshop.test
 ```
 
-If the trainer sends a new IP in chat, change the IP in both lines.
+If the trainer sends a new IP in chat, change the IP in your hosts line.
 
 **Windows** (needs admin rights):
 
 1. Click Start. Type `Notepad`. **Right-click** Notepad, then **Run as administrator**, then **Yes**.
 2. In Notepad click **File**, then **Open**. Type `C:\Windows\System32\drivers\etc\hosts` in the file name box. No file shows? Change the file type box from "Text Documents" to **All Files**.
-3. Go to the end of the file. Paste the two lines. Click **File**, then **Save**.
+3. Go to the end of the file. Paste the one line. Click **File**, then **Save**.
 4. Cannot save, or no admin rights? Stop. Tell the trainer. You watch the trainer's screen for Labs 3 to 5.
 
-**Mac and Linux:** run `sudo nano /etc/hosts`. Paste the two lines at the end. Press Ctrl+O, Enter, Ctrl+X. It asks for your laptop password.
+**Mac (quick way):** paste this one line in Terminal. It asks for your laptop password. Run it once only. It adds the line at the end of the file.
+
+```bash
+sudo sh -c 'printf "47.130.165.1    lu-staging.workshop.test lu-prod.workshop.test\n" >> /etc/hosts'
+```
+
+**Mac and Linux (by hand):** run `sudo nano /etc/hosts`. Paste the one line at the end. Press Ctrl+O, Enter, Ctrl+X. It asks for your laptop password.
 
 The browser says **Not secure**. That is normal today, because the pages use `http`. Old page? Press Ctrl+F5 (Mac: Cmd+Shift+R). On Windows you can also run `ipconfig /flushdns` in Command Prompt.
 
