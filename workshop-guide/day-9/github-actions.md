@@ -68,6 +68,8 @@ flowchart LR
 
 > Screenshot: this page on github.com, with the diagram drawn (to check that it renders).
 
+![The guide page with the diagram](../images/d9-69-mermaid-render.png)
+
 ---
 
 ## Part 1. What a workflow is
@@ -98,11 +100,13 @@ To see them on GitHub: **Code** tab, open the `.github` folder, open `workflows`
 
 > Screenshot: the `.github/workflows` folder on GitHub with the three files.
 
+![The workflows folder](../images/d9-99-workflows-folder.png)
+
 ---
 
 ## Part 2. Read the workflow files, line by line
 
-The real files are on the branch `chore/setup-a2` of https://github.com/BermudezJimmel/lu-workshop-site (open the **Code** tab, then pick that branch). Lines below are copied from them.
+The real files are on the `main` branch of https://github.com/BermudezJimmel/lu-workshop-site (open the **Code** tab, then the `.github/workflows` folder). Lines below are copied from them.
 
 You do not need to learn YAML. You need to know what each key word means.
 
@@ -242,6 +246,8 @@ It looks almost the same. These lines are different:
 
 > Screenshot: `deploy.yml` on GitHub with the line `id-token: write` and the line `environment: production` marked.
 
+![The deploy.yml file](../images/d9-243-deploy-yml.png)
+
 ---
 
 ## Part 3. The Actions tab: read a run
@@ -256,6 +262,8 @@ It looks almost the same. These lines are different:
 
 > Screenshot: the **Actions** tab with the list of runs. Mark the status icon, the workflow name and the branch.
 
+![The Actions run list](../images/d9-257-actions-run-list.png)
+
 ### 3.2 Filter by workflow
 
 1. Look at the left sidebar. It lists the workflows: **check**, **deploy**, **preflight**.
@@ -265,6 +273,8 @@ It looks almost the same. These lines are different:
 You can also use the filter box above the list. Type `branch:staging` to see one branch.
 
 > Screenshot: the left sidebar with **deploy** selected.
+
+![The deploy workflow in the sidebar](../images/d9-267-deploy-sidebar.png)
 
 ### 3.3 What the icons mean
 
@@ -287,6 +297,8 @@ A **Canceled** deploy run is normal when another merge comes right after yours. 
 4. The job page shows the list of steps. Each step has its own icon.
 
 > Screenshot: the run summary with **Jobs** in the left sidebar.
+
+![The run summary with the Jobs list](../images/d9-289-run-summary-jobs.png)
 
 ### 3.5 Read a step log and an error
 
@@ -415,6 +427,10 @@ You do this in Lab 4. The trainer clicks. Everyone watches.
 If the Environment stops self-approval, you cannot approve a run that you started yourself.
 
 > Screenshot: the run page with the yellow waiting box and the **Review deployments** button.
+
+![A run waiting for approval](../images/d9-417-waiting-run.png)
+
+This picture does not show the Review deployments button. It shows only when you are logged in.
 > Screenshot: the **Review deployments** window with **production** ticked and **Approve and deploy** marked.
 
 ---
@@ -440,7 +456,7 @@ On the **Commits** list of a branch, every commit also shows its short id on the
 
 Think of it as a **parcel tracking number**. The commit id is the number. `release.txt` is the label on the box that arrived.
 
-Your page looks old? Press `Ctrl+F5`. Then check `release.txt` again.
+Your page looks old? Press `Ctrl+F5` (Mac: `Cmd+Shift+R`). Then check `release.txt` again.
 
 > Screenshot: the browser with `release.txt` open next to the run page that shows the same 7 characters.
 

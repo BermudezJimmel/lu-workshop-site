@@ -1,4 +1,4 @@
-# Anything under .github/ (workflows, scripts, this file) and assets/ (CSS and JS that every visitor runs) needs a code owner's approval.
-# Both owners on ONE line: one of them is enough. @ASSISTANT-TRAINER-USERNAME is a PLACEHOLDER. The trainer replaces it with the real GitHub username before the rules are created (Trainer Setup A4). Until then GitHub skips it.
-/.github/ @BermudezJimmel @ASSISTANT-TRAINER-USERNAME
-/assets/ @BermudezJimmel @ASSISTANT-TRAINER-USERNAME
+# Anything under .github/ (workflows, scripts, this file) and assets/ (CSS and JS that every visitor runs) needs the code owner's approval.
+# There is one code owner: @BermudezJimmel.
+/.github/ @BermudezJimmel
+/assets/ @BermudezJimmel

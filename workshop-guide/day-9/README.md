@@ -37,6 +37,36 @@ If you fall behind, ask the trainer which step to skip. Times are estimates. The
 | 02:42 to 02:55 | Lab 5: Rollback (one option) | Trainer drives |
 | 02:55 to 03:00 | Worksheet and questions | Everyone |
 
+## Run the whole flow (9 steps)
+
+This is the map. Each lab below has the detail. Kitchen words: the push is the **order slip**, staging is the **taste-test kitchen**, the production approval is the **head chef sign-off**, `release.txt` is the **label on the box**.
+
+| # | Step | What you do |
+|---|---|---|
+| 1 | Make a branch off `staging` | `U="your-github-username"`, `git switch staging`, `git pull --no-rebase`, `git switch -c "feature/$U-hello"`. Edit only your own file in `participants/<username>/`. Commit and push. |
+| 2 | Open a PR into `staging` | Base must be `staging`. Compare is your branch. Click **Create pull request** (twice). |
+| 3 | The `check` run starts by itself | On the PR page, wait for the green tick. Nobody approves this. |
+| 4 | A buddy approves the PR | **Files changed** > **Review changes** > **Approve** > **Submit review**. This is **gate 1**. It protects the code. |
+| 5 | Merge into `staging` | **Merge pull request** > **Confirm merge**. Use the plain Merge commit button only. The merge is the order slip: the deploy starts. |
+| 6 | Check the taste-test kitchen (staging) | Open `http://lu-staging.workshop.test` and `http://lu-staging.workshop.test/release.txt`. Hard refresh (Cmd+Shift+R or Ctrl+F5). The commit id (the label on the box) must be new. |
+| 7 | Open a PR from `staging` into `main` | The trainer does this. Approve it the same way as step 4. |
+| 8 | Approve the production deploy | This is **not** on the PR page. Go to the **Actions** tab. Open the newest run. Find the yellow waiting box. Click **Review deployments**, tick `production`, click **Approve and deploy**. This is **gate 2**, the head chef sign-off. Only the trainer can do it. |
+| 9 | Check production | Open `http://lu-prod.workshop.test` and `http://lu-prod.workshop.test/release.txt`. Both sites now show the same commit id. |
+
+On a `main` run, `deploy-staging` shows a grey **Skipped** slash. This is correct. It is not an error.
+
+### The two approvals
+
+| | Gate 1: PR review | Gate 2: deployment approval |
+|---|---|---|
+| Where | On the PR page | **Actions** tab, **Review deployments** |
+| Who | A buddy (or the trainer) | Trainer only |
+| What it protects | The code | The production server |
+
+More in [Why two gates on production](#why-two-gates-on-production).
+
+---
+
 ## What we build today
 
 ```text
@@ -68,7 +98,7 @@ Your page is `participants/<username>/index.html`. Only you edit your page. **Ne
 | 4 | Git name and email are set | `git config user.name` and `git config user.email` |
 | 5 | You know your pair partner | The trainer assigns |
 | 5a | Pull works | `git config --global pull.rebase false` (safe to run again). `git config pull.rebase` prints `false` |
-| 5b | Hosts lines added (Lab 0, step 3). Do this **before class**. It needs admin rights on your laptop | No admin rights? Tell the trainer before class. You will watch the trainer's screen for Labs 3 to 5 |
+| 5b | Hosts lines added (Lab 0, step 2). Do this **before class**. It needs admin rights on your laptop | No admin rights? Tell the trainer before class. You will watch the trainer's screen for Labs 3 to 5 |
 | 6 | You need no AWS account | Nothing to check |
 
 Quick checks:
@@ -101,7 +131,7 @@ git clone https://github.com/BermudezJimmel/lu-workshop-site.git
 
 If you already have the folder from Day 8, skip the clone. Run the next commands inside that folder.
 
-2. Update `staging`.
+Then update `staging`:
 
 ```bash
 cd ~/lu-workshop/lu-workshop-site
@@ -115,36 +145,42 @@ Expected: you see `index.html`, `assets`, `participants`, `README.md`.
 
 `No such file or directory`? You cloned in another place. Clone again (step 1), then run the `cd` line.
 
-3. Add the hosts lines the trainer shows in chat. Do this before class if you can. The two lines look like this:
+2. Add the hosts line the trainer shows in chat. Do this before class if you can. It is ONE line: one IP, then both names. It looks like this:
+
+```text
+47.130.165.1    lu-staging.workshop.test lu-prod.workshop.test
+```
+
+Or, one name per line:
 
 ```text
 47.130.165.1  lu-staging.workshop.test
 47.130.165.1  lu-prod.workshop.test
 ```
 
-Trainer note: the load balancer IP can change. On class day, check it with:
-
-```bash
-dig +short lu-workshop-alb-633420885.ap-southeast-1.elb.amazonaws.com
-```
-
-If the IP is different, tell the class to use the new IP in the two lines.
+If the trainer sends a new IP in chat, change the IP in your hosts line.
 
 **Windows** (needs admin rights):
 
 1. Click Start. Type `Notepad`. **Right-click** Notepad, then **Run as administrator**, then **Yes**.
 2. In Notepad click **File**, then **Open**. Type `C:\Windows\System32\drivers\etc\hosts` in the file name box. No file shows? Change the file type box from "Text Documents" to **All Files**.
-3. Go to the end of the file. Paste the two lines. Click **File**, then **Save**.
+3. Go to the end of the file. Paste the one line. Click **File**, then **Save**.
 4. Cannot save, or no admin rights? Stop. Tell the trainer. You watch the trainer's screen for Labs 3 to 5.
 
-**Mac and Linux:** run `sudo nano /etc/hosts`. Paste the two lines at the end. Press Ctrl+O, Enter, Ctrl+X. It asks for your laptop password.
+**Mac (quick way):** paste this one line in Terminal. It asks for your laptop password. Run it once only. It adds the line at the end of the file.
 
-The browser says **Not secure**. That is normal today, because the pages use `http`. Old page? Press Ctrl+F5. On Windows you can also run `ipconfig /flushdns` in Command Prompt.
+```bash
+sudo sh -c 'printf "47.130.165.1    lu-staging.workshop.test lu-prod.workshop.test\n" >> /etc/hosts'
+```
 
-4. Open `http://lu-staging.workshop.test/` in the browser. Expected: the "LU Workshop Site" page.
-5. Open `http://lu-staging.workshop.test/release.txt`. Expected: a long commit id. This tells you which version is live.
+**Mac and Linux (by hand):** run `sudo nano /etc/hosts`. Paste the one line at the end. Press Ctrl+O, Enter, Ctrl+X. It asks for your laptop password.
 
-**Checkpoint 0:** type "ready" in chat when steps 1 to 5 work.
+The browser says **Not secure**. That is normal today, because the pages use `http`. Old page? Press Ctrl+F5 (Mac: Cmd+Shift+R). On Windows you can also run `ipconfig /flushdns` in Command Prompt.
+
+3. Open `http://lu-staging.workshop.test/` in the browser. Expected: the "LU Workshop Site" page.
+4. Open `http://lu-staging.workshop.test/release.txt`. Expected: a long commit id. This tells you which version is live.
+
+**Checkpoint 0:** type "ready" in chat when steps 1 to 4 work.
 
 ## Lab 1: Pull request and review (25 min, pairs)
 
@@ -361,7 +397,7 @@ http://lu-staging.workshop.test/
 
 Type your own username in the first line. Do not type the `<` and `>`.
 
-Expected: your page, a commit id, and the home page with the label `staging` and your user name (your folder name) in the list. Press **Ctrl+F5** if you see the old page.
+Expected: your page, a commit id, and the home page with the label `staging` and your user name (your folder name) in the list. Press **Ctrl+F5** (Mac: **Cmd+Shift+R**) if you see the old page.
 
 Compare `release.txt` with the commit id on the run page. The first 7 characters should match.
 
@@ -453,8 +489,8 @@ Remember: the next merge to `main` deploys again and replaces the rollback. A ro
 | 5a | `No such file or directory: username` or `syntax error near unexpected token` | You typed `<` or `>` in a command. Set `U="your-github-username"` and use `"$U"`. |
 | 6 | Merge button is grey | You need 1 approval from another person, or the branch has conflicts. |
 | 7 | Run is red at "Configure AWS credentials" | Tell the trainer. Do not retry 10 times. |
-| 8 | Page does not open | Check your hosts file (Lab 0, step 3). Try a private window. Windows: run `ipconfig /flushdns`. |
-| 9 | Page is the old one | Press Ctrl+F5. Check `release.txt`. |
+| 8 | Page does not open | Check your hosts file (Lab 0, step 2). `ping lu-staging.workshop.test` must show the IP the trainer put in chat. Try a private window. Windows: run `ipconfig /flushdns`. |
+| 9 | Page is the old one | Press Ctrl+F5 (Mac: Cmd+Shift+R). Check `release.txt`. |
 | 10 | Run is red at "Upload and deploy" | Tell the trainer. The old site stays up. |
 | 11 | Where do I log in to the server? | You do not. The trainer does it on the shared screen. |
 | 12 | Run says "Canceled" | Normal when many people merge together. |
