@@ -30,6 +30,8 @@ Open `https://github.com/BermudezJimmel/lu-workshop-site` in your browser.
 
 > Screenshot: the full repo page. Draw a box around the tab row, the branch dropdown, the file list, the **Code** button and the README.
 
+![The repo page](../images/d8-31-repo-page.png)
+
 ### 1.1 The tabs
 
 Look at the row of tabs under the repo name.
@@ -46,6 +48,8 @@ If you do not see **Settings**, that is normal. Only the owner sees it. Some tab
 
 > Screenshot: the tab row. Mark **Code**, **Pull requests** and **Actions**.
 
+![The tab row](../images/d8-47-tab-row.png)
+
 ### 1.2 The branch dropdown
 
 1. Look just above the file list. Find the button with a branch name on it. It says `main` at first.
@@ -55,6 +59,8 @@ If you do not see **Settings**, that is normal. Only the owner sees it. Some tab
 
 > Screenshot: the branch dropdown open, with `main` and `staging` in the list.
 
+![The branch dropdown](../images/d8-56-branch-dropdown.png)
+
 ### 1.3 The file list and the README
 
 1. The file list shows folders and files. Click a folder name to open it.
@@ -63,6 +69,8 @@ If you do not see **Settings**, that is normal. Only the owner sees it. Some tab
 4. Scroll down under the file list. The **README** shows. This is the file `README.md`, drawn as a page.
 
 > Screenshot: the file list, with the `participants` folder and the README below it.
+
+![The file list](../images/d8-65-file-list.png)
 
 ### 1.4 The Code button: get the clone URL
 
@@ -84,6 +92,10 @@ git clone <PASTE-THE-ADDRESS-HERE>
 ```
 
 > Screenshot: the **Code** box open with the **SSH** tab selected and the copy button marked.
+
+![The Code box](../images/d8-86-code-box-no-ssh-tab.png)
+
+This picture does not show the SSH tab. Logged out, only HTTPS and GitHub CLI show.
 
 ---
 
@@ -167,6 +179,8 @@ The page "Open a pull request" shows two branch buttons. They are the most commo
 
 > Screenshot: the open-PR page with **base: staging** and **compare: your branch** marked.
 
+![The open pull request page](../images/d8-168-open-pr-page.png)
+
 ### 4.3 Title and description
 
 1. In the title box, type a short sentence that starts with a verb. Example: `Add alice page`.
@@ -196,6 +210,8 @@ Look at the row under the PR title.
 | **Files changed** | The exact lines that changed. Red is removed. Green is added. |
 
 > Screenshot: the PR page with the four tabs marked.
+
+![The pull request tabs](../images/d8-198-pr-tabs.png)
 
 ### 5.2 Review your buddy's PR
 
@@ -238,6 +254,10 @@ To merge your own PR, after your buddy approved:
 
 > Screenshot: the merge box before approval (grey button) and after approval (green button).
 > Screenshot: the purple **Merged** box with **Delete branch** marked.
+
+![A merged pull request](../images/d8-240-merged-box.png)
+
+This picture does not show the Delete branch button. It shows only when you are logged in.
 
 ### 5.4 Why only "Merge commit"
 
