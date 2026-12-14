@@ -68,6 +68,8 @@ flowchart LR
 
 > Screenshot: this page on github.com, with the diagram drawn (to check that it renders).
 
+![The guide page with the diagram](../images/d9-69-mermaid-render.png)
+
 ---
 
 ## Part 1. What a workflow is
@@ -97,6 +99,8 @@ Our repo has three workflow files in `.github/workflows/`:
 To see them on GitHub: **Code** tab, open the `.github` folder, open `workflows`, click a file.
 
 > Screenshot: the `.github/workflows` folder on GitHub with the three files.
+
+![The workflows folder](../images/d9-99-workflows-folder.png)
 
 ---
 
@@ -242,6 +246,8 @@ It looks almost the same. These lines are different:
 
 > Screenshot: `deploy.yml` on GitHub with the line `id-token: write` and the line `environment: production` marked.
 
+![The deploy.yml file](../images/d9-243-deploy-yml.png)
+
 ---
 
 ## Part 3. The Actions tab: read a run
@@ -256,6 +262,8 @@ It looks almost the same. These lines are different:
 
 > Screenshot: the **Actions** tab with the list of runs. Mark the status icon, the workflow name and the branch.
 
+![The Actions run list](../images/d9-257-actions-run-list.png)
+
 ### 3.2 Filter by workflow
 
 1. Look at the left sidebar. It lists the workflows: **check**, **deploy**, **preflight**.
@@ -265,6 +273,8 @@ It looks almost the same. These lines are different:
 You can also use the filter box above the list. Type `branch:staging` to see one branch.
 
 > Screenshot: the left sidebar with **deploy** selected.
+
+![The deploy workflow in the sidebar](../images/d9-267-deploy-sidebar.png)
 
 ### 3.3 What the icons mean
 
@@ -287,6 +297,8 @@ A **Canceled** deploy run is normal when another merge comes right after yours. 
 4. The job page shows the list of steps. Each step has its own icon.
 
 > Screenshot: the run summary with **Jobs** in the left sidebar.
+
+![The run summary with the Jobs list](../images/d9-289-run-summary-jobs.png)
 
 ### 3.5 Read a step log and an error
 
@@ -415,6 +427,10 @@ You do this in Lab 4. The trainer clicks. Everyone watches.
 If the Environment stops self-approval, you cannot approve a run that you started yourself.
 
 > Screenshot: the run page with the yellow waiting box and the **Review deployments** button.
+
+![A run waiting for approval](../images/d9-417-waiting-run.png)
+
+This picture does not show the Review deployments button. It shows only when you are logged in.
 > Screenshot: the **Review deployments** window with **production** ticked and **Approve and deploy** marked.
 
 ---
