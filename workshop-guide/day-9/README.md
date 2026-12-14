@@ -118,9 +118,17 @@ Expected: you see `index.html`, `assets`, `participants`, `README.md`.
 3. Add the hosts lines the trainer shows in chat. Do this before class if you can. The two lines look like this:
 
 ```text
-<STAGING-LB-IP>  <STAGING-HOSTNAME>
-<PROD-LB-IP>     <PROD-HOSTNAME>
+47.130.165.1  lu-staging.workshop.test
+47.130.165.1  lu-prod.workshop.test
 ```
+
+Trainer note: the load balancer IP can change. On class day, check it with:
+
+```bash
+dig +short lu-workshop-alb-633420885.ap-southeast-1.elb.amazonaws.com
+```
+
+If the IP is different, tell the class to use the new IP in the two lines.
 
 **Windows** (needs admin rights):
 
@@ -133,8 +141,8 @@ Expected: you see `index.html`, `assets`, `participants`, `README.md`.
 
 The browser says **Not secure**. That is normal today, because the pages use `http`. Old page? Press Ctrl+F5. On Windows you can also run `ipconfig /flushdns` in Command Prompt.
 
-4. Open `http://<STAGING-HOSTNAME>/` in the browser. Expected: the "LU Workshop Site" page.
-5. Open `http://<STAGING-HOSTNAME>/release.txt`. Expected: a long commit id. This tells you which version is live.
+4. Open `http://lu-staging.workshop.test/` in the browser. Expected: the "LU Workshop Site" page.
+5. Open `http://lu-staging.workshop.test/release.txt`. Expected: a long commit id. This tells you which version is live.
 
 **Checkpoint 0:** type "ready" in chat when steps 1 to 5 work.
 
@@ -346,9 +354,9 @@ Expected: all steps green. If your run says **Canceled**, that is normal. Anothe
 Open these three pages:
 
 ```text
-http://<STAGING-HOSTNAME>/participants/<your-username>/
-http://<STAGING-HOSTNAME>/release.txt
-http://<STAGING-HOSTNAME>/
+http://lu-staging.workshop.test/participants/<your-username>/
+http://lu-staging.workshop.test/release.txt
+http://lu-staging.workshop.test/
 ```
 
 Type your own username in the first line. Do not type the `<` and `>`.
@@ -392,8 +400,8 @@ Looks good, only page files.
 **Everyone: check production**
 
 ```text
-http://<PROD-HOSTNAME>/participants/<username>/
-http://<PROD-HOSTNAME>/release.txt
+http://lu-prod.workshop.test/participants/<username>/
+http://lu-prod.workshop.test/release.txt
 ```
 
 Expected: your page is on production. `release.txt` shows a new commit id. It is not the same as on staging, because the merge makes a new commit. The content is the same.
@@ -417,7 +425,7 @@ Pretend the last production release is bad. We go back. The trainer shows **one*
 After the rollback, reload this page. It shows the older commit id:
 
 ```text
-http://<PROD-HOSTNAME>/release.txt
+http://lu-prod.workshop.test/release.txt
 ```
 
 Remember: the next merge to `main` deploys again and replaces the rollback. A rollback is a pause, not a fix. Fix the problem in Git, then promote the fix.

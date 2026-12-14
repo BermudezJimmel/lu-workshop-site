@@ -428,7 +428,7 @@ Every deploy writes a file called `release.txt`. It holds the **commit id** (a l
 1. Open the site address in your browser. The trainer gives you the real address in the chat. Add `/release.txt` at the end.
 
 ```text
-http://<STAGING-HOSTNAME>/release.txt
+http://lu-staging.workshop.test/release.txt
 ```
 
 2. You see one long line. Example shape: `3f1c9a2b...` (40 letters and numbers).
