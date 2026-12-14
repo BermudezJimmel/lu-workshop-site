@@ -68,7 +68,7 @@ Your page is `participants/<username>/index.html`. Only you edit your page. **Ne
 | 4 | Git name and email are set | `git config user.name` and `git config user.email` |
 | 5 | You know your pair partner | The trainer assigns |
 | 5a | Pull works | `git config --global pull.rebase false` (safe to run again). `git config pull.rebase` prints `false` |
-| 5b | Hosts lines added (Lab 0, step 3). Do this **before class**. It needs admin rights on your laptop | No admin rights? Tell the trainer before class. You will watch the trainer's screen for Labs 3 to 5 |
+| 5b | Hosts lines added (Lab 0, step 2). Do this **before class**. It needs admin rights on your laptop | No admin rights? Tell the trainer before class. You will watch the trainer's screen for Labs 3 to 5 |
 | 6 | You need no AWS account | Nothing to check |
 
 Quick checks:
@@ -101,7 +101,7 @@ git clone https://github.com/BermudezJimmel/lu-workshop-site.git
 
 If you already have the folder from Day 8, skip the clone. Run the next commands inside that folder.
 
-2. Update `staging`.
+Then update `staging`:
 
 ```bash
 cd ~/lu-workshop/lu-workshop-site
@@ -115,20 +115,14 @@ Expected: you see `index.html`, `assets`, `participants`, `README.md`.
 
 `No such file or directory`? You cloned in another place. Clone again (step 1), then run the `cd` line.
 
-3. Add the hosts lines the trainer shows in chat. Do this before class if you can. The two lines look like this:
+2. Add the hosts lines the trainer shows in chat. Do this before class if you can. The two lines look like this:
 
 ```text
 47.130.165.1  lu-staging.workshop.test
 47.130.165.1  lu-prod.workshop.test
 ```
 
-Trainer note: the load balancer IP can change. On class day, check it with:
-
-```bash
-dig +short lu-workshop-alb-633420885.ap-southeast-1.elb.amazonaws.com
-```
-
-If the IP is different, tell the class to use the new IP in the two lines.
+If the trainer sends a new IP in chat, change the IP in both lines.
 
 **Windows** (needs admin rights):
 
@@ -139,12 +133,12 @@ If the IP is different, tell the class to use the new IP in the two lines.
 
 **Mac and Linux:** run `sudo nano /etc/hosts`. Paste the two lines at the end. Press Ctrl+O, Enter, Ctrl+X. It asks for your laptop password.
 
-The browser says **Not secure**. That is normal today, because the pages use `http`. Old page? Press Ctrl+F5. On Windows you can also run `ipconfig /flushdns` in Command Prompt.
+The browser says **Not secure**. That is normal today, because the pages use `http`. Old page? Press Ctrl+F5 (Mac: Cmd+Shift+R). On Windows you can also run `ipconfig /flushdns` in Command Prompt.
 
-4. Open `http://lu-staging.workshop.test/` in the browser. Expected: the "LU Workshop Site" page.
-5. Open `http://lu-staging.workshop.test/release.txt`. Expected: a long commit id. This tells you which version is live.
+3. Open `http://lu-staging.workshop.test/` in the browser. Expected: the "LU Workshop Site" page.
+4. Open `http://lu-staging.workshop.test/release.txt`. Expected: a long commit id. This tells you which version is live.
 
-**Checkpoint 0:** type "ready" in chat when steps 1 to 5 work.
+**Checkpoint 0:** type "ready" in chat when steps 1 to 4 work.
 
 ## Lab 1: Pull request and review (25 min, pairs)
 
@@ -361,7 +355,7 @@ http://lu-staging.workshop.test/
 
 Type your own username in the first line. Do not type the `<` and `>`.
 
-Expected: your page, a commit id, and the home page with the label `staging` and your user name (your folder name) in the list. Press **Ctrl+F5** if you see the old page.
+Expected: your page, a commit id, and the home page with the label `staging` and your user name (your folder name) in the list. Press **Ctrl+F5** (Mac: **Cmd+Shift+R**) if you see the old page.
 
 Compare `release.txt` with the commit id on the run page. The first 7 characters should match.
 
@@ -453,8 +447,8 @@ Remember: the next merge to `main` deploys again and replaces the rollback. A ro
 | 5a | `No such file or directory: username` or `syntax error near unexpected token` | You typed `<` or `>` in a command. Set `U="your-github-username"` and use `"$U"`. |
 | 6 | Merge button is grey | You need 1 approval from another person, or the branch has conflicts. |
 | 7 | Run is red at "Configure AWS credentials" | Tell the trainer. Do not retry 10 times. |
-| 8 | Page does not open | Check your hosts file (Lab 0, step 3). Try a private window. Windows: run `ipconfig /flushdns`. |
-| 9 | Page is the old one | Press Ctrl+F5. Check `release.txt`. |
+| 8 | Page does not open | Check your hosts file (Lab 0, step 2). `ping lu-staging.workshop.test` must show the IP the trainer put in chat. Try a private window. Windows: run `ipconfig /flushdns`. |
+| 9 | Page is the old one | Press Ctrl+F5 (Mac: Cmd+Shift+R). Check `release.txt`. |
 | 10 | Run is red at "Upload and deploy" | Tell the trainer. The old site stays up. |
 | 11 | Where do I log in to the server? | You do not. The trainer does it on the shared screen. |
 | 12 | Run says "Canceled" | Normal when many people merge together. |

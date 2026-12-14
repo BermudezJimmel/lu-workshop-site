@@ -102,7 +102,7 @@ To see them on GitHub: **Code** tab, open the `.github` folder, open `workflows`
 
 ## Part 2. Read the workflow files, line by line
 
-The real files are on the branch `chore/setup-a2` of https://github.com/BermudezJimmel/lu-workshop-site (open the **Code** tab, then pick that branch). Lines below are copied from them.
+The real files are on the `main` branch of https://github.com/BermudezJimmel/lu-workshop-site (open the **Code** tab, then the `.github/workflows` folder). Lines below are copied from them.
 
 You do not need to learn YAML. You need to know what each key word means.
 
@@ -440,7 +440,7 @@ On the **Commits** list of a branch, every commit also shows its short id on the
 
 Think of it as a **parcel tracking number**. The commit id is the number. `release.txt` is the label on the box that arrived.
 
-Your page looks old? Press `Ctrl+F5`. Then check `release.txt` again.
+Your page looks old? Press `Ctrl+F5` (Mac: `Cmd+Shift+R`). Then check `release.txt` again.
 
 > Screenshot: the browser with `release.txt` open next to the run page that shows the same 7 characters.
 
