@@ -37,6 +37,36 @@ If you fall behind, ask the trainer which step to skip. Times are estimates. The
 | 02:42 to 02:55 | Lab 5: Rollback (one option) | Trainer drives |
 | 02:55 to 03:00 | Worksheet and questions | Everyone |
 
+## Run the whole flow (9 steps)
+
+This is the map. Each lab below has the detail. Kitchen words: the push is the **order slip**, staging is the **taste-test kitchen**, the production approval is the **head chef sign-off**, `release.txt` is the **label on the box**.
+
+| # | Step | What you do |
+|---|---|---|
+| 1 | Make a branch off `staging` | `U="your-github-username"`, `git switch staging`, `git pull --no-rebase`, `git switch -c "feature/$U-hello"`. Edit only your own file in `participants/<username>/`. Commit and push. |
+| 2 | Open a PR into `staging` | Base must be `staging`. Compare is your branch. Click **Create pull request** (twice). |
+| 3 | The `check` run starts by itself | On the PR page, wait for the green tick. Nobody approves this. |
+| 4 | A buddy approves the PR | **Files changed** > **Review changes** > **Approve** > **Submit review**. This is **gate 1**. It protects the code. |
+| 5 | Merge into `staging` | **Merge pull request** > **Confirm merge**. Use the plain Merge commit button only. The merge is the order slip: the deploy starts. |
+| 6 | Check the taste-test kitchen (staging) | Open `http://lu-staging.workshop.test` and `http://lu-staging.workshop.test/release.txt`. Hard refresh (Cmd+Shift+R or Ctrl+F5). The commit id (the label on the box) must be new. |
+| 7 | Open a PR from `staging` into `main` | The trainer does this. Approve it the same way as step 4. |
+| 8 | Approve the production deploy | This is **not** on the PR page. Go to the **Actions** tab. Open the newest run. Find the yellow waiting box. Click **Review deployments**, tick `production`, click **Approve and deploy**. This is **gate 2**, the head chef sign-off. Only the trainer can do it. |
+| 9 | Check production | Open `http://lu-prod.workshop.test` and `http://lu-prod.workshop.test/release.txt`. Both sites now show the same commit id. |
+
+On a `main` run, `deploy-staging` shows a grey **Skipped** slash. This is correct. It is not an error.
+
+### The two approvals
+
+| | Gate 1: PR review | Gate 2: deployment approval |
+|---|---|---|
+| Where | On the PR page | **Actions** tab, **Review deployments** |
+| Who | A buddy (or the trainer) | Trainer only |
+| What it protects | The code | The production server |
+
+More in [Why two gates on production](#why-two-gates-on-production).
+
+---
+
 ## What we build today
 
 ```text
