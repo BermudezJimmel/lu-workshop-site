@@ -1,4 +1,4 @@
-# Anything under .github/ (workflows, scripts, this file) and assets/ (CSS and JS that every visitor runs) needs the code owner's approval.
-# There is one code owner: @BermudezJimmel.
-/.github/ @BermudezJimmel
-/assets/ @BermudezJimmel
+# Anything under .github/ (workflows, scripts, this file) and assets/ (CSS and JS that every visitor runs) needs a code owner's approval.
+# There are two code owners: Jim (@BermudezJimmel) and Marvin (@MarvinLimboy). Either one's approval is enough.
+/.github/ @BermudezJimmel @MarvinLimboy
+/assets/ @BermudezJimmel @MarvinLimboy
